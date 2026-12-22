@@ -1,4 +1,4 @@
-import { isValidObjectId } from 'mongoose';
+import { type ClientSession, isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { Product } from '../models/Product.js';
 
@@ -22,7 +22,12 @@ export async function listProducts(shopId: string) {
 }
 
 // Returns the updated product, or null if there is not enough stock.
-export async function reserveStock(shopId: string, productId: string, qty: number) {
+export async function reserveStock(
+  shopId: string,
+  productId: string,
+  qty: number,
+  session?: ClientSession,
+) {
   const amount = quantity.parse(qty);
   if (!isValidObjectId(productId)) return null;
 
@@ -30,6 +35,6 @@ export async function reserveStock(shopId: string, productId: string, qty: numbe
   return Product.findOneAndUpdate(
     { _id: productId, shopId, stock: { $gte: amount } },
     { $inc: { stock: -amount } },
-    { returnDocument: 'after' },
+    { returnDocument: 'after', session },
   ).lean();
 }

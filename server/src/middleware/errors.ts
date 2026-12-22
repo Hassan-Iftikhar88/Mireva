@@ -1,11 +1,16 @@
 import type { ErrorRequestHandler } from 'express';
 import { z } from 'zod';
+import { OrderError } from '../services/order.service.js';
 
 // One place for all errors. Internal details are logged, never sent to the visitor.
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof z.ZodError) {
     const details = err.issues.map((i) => ({ field: i.path.join('.'), message: i.message }));
     res.status(400).json({ error: 'Invalid input.', details });
+    return;
+  }
+  if (err instanceof OrderError) {
+    res.status(err.status).json({ error: err.message });
     return;
   }
   if (err?.code === 11000) {
