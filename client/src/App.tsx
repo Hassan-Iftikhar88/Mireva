@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getStore, money, type PlacedOrder, type Store } from './api';
 import Checkout from './components/Checkout';
 import ProductCard from './components/ProductCard';
+import StoreChatbot from './components/StoreChatbot';
 
 // Another shop can be opened with ?shop=its-slug at the end of the address.
 const slug = new URLSearchParams(window.location.search).get('shop') ?? 'demo-store';
@@ -36,7 +37,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <main className="mx-auto max-w-3xl p-6">
+      <main className="mx-auto max-w-3xl p-6 pb-24">
         <h1 className="text-3xl font-bold">{store.name}</h1>
         <p className="text-slate-500">Powered by Mireva</p>
 
@@ -71,6 +72,7 @@ export default function App() {
           <Checkout shopId={store.id} items={items} totalCents={totalCents} onDone={done} />
         )}
       </main>
+      <StoreChatbot shopId={store.id} />
     </div>
   );
 }

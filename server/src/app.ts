@@ -9,6 +9,7 @@ import { orderRoutes } from './routes/order.routes.js';
 import { productRoutes } from './routes/product.routes.js';
 import { shopRoutes } from './routes/shop.routes.js';
 import { meRoutes } from './routes/me.routes.js';
+import { chatRoutes } from './routes/chat.routes.js';
 
 export const app = express();
 
@@ -28,5 +29,6 @@ app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/shops', shopRoutes);
 app.use('/api/me', meRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.use(errorHandler); // must stay last

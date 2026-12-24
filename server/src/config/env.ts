@@ -5,6 +5,7 @@ const schema = z.object({
   MONGODB_URI: z.url({ protocol: /^mongodb(\+srv)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    GEMINI_API_KEY: z.string().min(20, 'looks too short'),
 });
 
 const parsed = schema.safeParse(process.env);
