@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import mongoose, { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
+import { deliveryFee } from '../config/delivery.js';
 import { findPromo } from '../config/promos.js';
 import { Order, type OrderStatus } from '../models/Order.js';
 import { Product } from '../models/Product.js';
@@ -60,7 +61,9 @@ export async function placeOrder(input: z.infer<typeof orderInput>, idempotencyK
       }
       const subtotalCents = items.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
       const discountCents = promo ? Math.round((subtotalCents * promo.percent) / 100) : 0;
-      const totalCents = subtotalCents - discountCents;
+      const itemCount = items.reduce((sum, i) => sum + i.qty, 0);
+      const deliveryCents = deliveryFee(subtotalCents - discountCents, itemCount);
+      const totalCents = subtotalCents - discountCents + deliveryCents;
 
       // One query at a time: queries in a transaction must not run in parallel.
       const history = { shopId, phone };
@@ -82,6 +85,7 @@ export async function placeOrder(input: z.infer<typeof orderInput>, idempotencyK
         items,
         totalCents,
         discountCents,
+        deliveryCents,
         idempotencyKey,
         requestHash,
         status: risk.needsConfirmation ? 'AWAITING_CONFIRMATION' : 'CONFIRMED',

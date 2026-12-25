@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { money } from '../api';
 import { api, type Order } from './api';
 
-type Row = Order & { createdAt?: string; discountCents?: number };
+type Row = Order & { createdAt?: string; discountCents?: number; deliveryCents?: number };
 
 const actions: Record<string, { to: string; label: string; warn?: string }[]> = {
   AWAITING_CONFIRMATION: [
@@ -105,6 +105,7 @@ export default function Orders() {
                 <div className="text-right">
                   <p className="font-medium tabular-nums">{money(order.totalCents)}</p>
                   {!!order.discountCents && <p className="text-xs text-green-800">after {money(order.discountCents)} discount</p>}
+                  {!!order.deliveryCents && <p className="text-xs text-muted">includes {money(order.deliveryCents)} delivery</p>}
                 </div>
               </div>
               <p className="mt-3 text-sm">{order.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}</p>

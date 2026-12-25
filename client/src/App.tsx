@@ -111,7 +111,7 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-paper font-sans text-ink">
-      <AnnouncementBar promos={store.promos} />
+      <AnnouncementBar promos={store.promos} freeFromCents={store.delivery.freeFromCents} />
       <Header
         bagCount={bagCount}
         wishCount={wished.length}
@@ -175,6 +175,7 @@ export default function App() {
           shopId={store.id}
           lines={lines}
           promos={store.promos}
+          delivery={store.delivery}
           code={code}
           placed={placed}
           onCode={setCode}

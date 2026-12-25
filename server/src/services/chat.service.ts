@@ -4,7 +4,7 @@ import { Product } from '../models/Product.js';
 import { Shop } from '../models/Shop.js';
 
 const URL =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
 // Fixed rules. Nothing a visitor types is ever added to this text.
 const RULES = `You are Mireva Assistant, a shop helper.
@@ -45,8 +45,13 @@ async function shopData(shopId: string) {
   return JSON.stringify({
     shop: shop.name,
     payment: 'Cash on Delivery. Some orders need the seller to confirm before dispatch.',
-    deliveryTime: 'Not provided by the seller yet.',
-    returnPolicy: 'Not provided by the seller yet.',
+    deliveryTime: '3 to 5 business days.',
+    deliveryArea: 'Worldwide.',
+    deliveryCharge:
+      'Free from $70 after discount. Below that: $6 for 1-2 items, $7.50 for 3-4, $9 for 5 or more.',
+    returnPolicy:
+      'Returns within 14 days of delivery. Items unused, in original packaging. The customer pays return delivery.',
+    contact: 'buy.mireva@gmail.com',
     offers: 'Code MIREVA10 gives 10% off. The customer types it in the shopping bag.',
     products: products.map((p) => ({
       name: p.name,

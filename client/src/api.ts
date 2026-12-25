@@ -1,6 +1,11 @@
 export type Product = { id: string; name: string; priceCents: number; available: number; photo?: string };
 export type Promo = { code: string; percent: number };
-export type Store = { id: string; name: string; products: Product[]; promos: Promo[] };
+export type Delivery = {
+  freeFromCents: number;
+  tiers: { maxItems: number; cents: number }[];
+  otherCents: number;
+};
+export type Store = { id: string; name: string; products: Product[]; promos: Promo[]; delivery: Delivery };
 export type PlacedOrder = { id: string; status: string; totalCents: number };
 
 export const money = (cents: number) =>

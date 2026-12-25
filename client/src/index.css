@@ -81,3 +81,9 @@ dl > div.border:hover { translate: 0 -2px; border-color: var(--color-accent); bo
 
 /* A thin light edge keeps the Chat button visible over the dark footer. */
 button[aria-expanded] { border: 1px solid rgb(250 249 247 / 0.4); }
+
+/* Free delivery progress bar */
+.free-bar { appearance: none; display: block; width: 100%; height: 6px; border: 0; background: var(--color-line); }
+.free-bar::-webkit-progress-bar { background: var(--color-line); }
+.free-bar::-webkit-progress-value { background: var(--color-accent); }
+.free-bar::-moz-progress-bar { background: var(--color-accent); }

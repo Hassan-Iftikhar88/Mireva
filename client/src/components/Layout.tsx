@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import type { Promo } from '../api';
+import { money, type Promo } from '../api';
 import { brand, hero, promises } from '../config';
 
-export function AnnouncementBar({ promos }: { promos: Promo[] }) {
+export function AnnouncementBar({ promos, freeFromCents }: { promos: Promo[]; freeFromCents: number }) {
   const messages = [
     ...promos.map((p) => `${p.percent}% off your order with code ${p.code}`),
+    `Free delivery on orders from ${money(freeFromCents)}`,
     'Cash on Delivery: pay when it arrives',
     'No account needed to order',
   ];
@@ -63,9 +64,9 @@ export function Hero() {
   return (
     <section className="relative flex min-h-[70vh] items-end overflow-hidden bg-gradient-to-br from-[#8c7a6b] via-[#4a4039] to-ink">
       {hasPhoto && (
-        <img src="/hero.jpg" alt="" onError={() => setHasPhoto(false)} className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-[center_20%]"/>
+        <img src="/hero.jpg" alt="" onError={() => setHasPhoto(false)} className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-[center_20%]" />
       )}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent max-sm:from-black/80 max-sm:via-black/55"/>
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent max-sm:from-black/80 max-sm:via-black/55" />
       <div className="rise relative mx-auto w-full max-w-7xl px-4 py-14 text-white sm:px-8 sm:py-20">
         <p className="text-xs tracking-[0.3em] uppercase">{hero.eyebrow}</p>
         <h1 className="mt-4 max-w-2xl font-serif text-5xl leading-tight sm:text-7xl">{hero.title}</h1>
@@ -119,8 +120,11 @@ export function Footer() {
           <p className="font-serif text-2xl tracking-[0.3em]">{brand}</p>
           <p className="mt-2 text-sm text-paper/70">Cash on Delivery · Guest checkout</p>
         </div>
-        <nav aria-label="Footer" className="flex gap-6 text-sm text-paper/70">
+        <nav aria-label="Footer" className="flex flex-wrap gap-6 text-sm text-paper/70">
           <a href="#shop">Shop</a>
+          <a href="/delivery">Delivery</a>
+          <a href="/returns">Returns</a>
+          <a href="mailto:buy.mireva@gmail.com">Contact</a>
           <a href="#top">Back to top</a>
         </nav>
         <p className="w-full border-t border-white/15 pt-6 text-xs text-paper/60">
