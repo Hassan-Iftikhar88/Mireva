@@ -32,3 +32,52 @@ dialog::backdrop { background: rgb(26 25 24 / 0.45); }
   html { scroll-behavior: auto; }
   .marquee, .rise, dialog[open] { animation: none; }
 }
+
+/* ---------- Buttons: one hover style for the whole site ---------- */
+:root { --hover-dark: #6f5f52; --hover-soft: #eee8e1; }
+
+button, a[class*="py-"], label:has(input[type="file"]), select, input[type="checkbox"] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+button, a, label:has(input[type="file"]), input, select, dl > div, li {
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s, translate 0.25s, scale 0.25s;
+}
+
+/* Filled and outlined buttons lift a little. */
+:is(button, a, label):is(.bg-ink, .bg-white, [class*="border"]):not(:disabled):hover {
+  translate: 0 -2px;
+  box-shadow: 0 10px 20px rgb(26 25 24 / 0.18);
+}
+:is(button, a, label):not(:disabled):active { translate: 0 0; scale: 0.97; box-shadow: none; }
+
+/* Dark buttons turn warm taupe. */
+button.bg-ink:not(:disabled):hover { background-color: var(--hover-dark); border-color: var(--hover-dark); color: #fff; }
+
+/* Outlined buttons fill with charcoal. */
+:is(button, label).border-ink:not(:disabled):hover { background-color: var(--color-ink); color: var(--color-paper); }
+
+/* Light buttons and filter chips. */
+:is(a, button).bg-white:not(:disabled):hover { background-color: var(--hover-soft); border-color: var(--color-accent); }
+
+/* The see-through button on the big banner. */
+a[class*="border-white"]:hover { background-color: #fff; color: var(--color-ink); }
+
+/* Text links and small buttons. */
+:is(button, a).underline:not(:disabled):hover, footer a:hover { color: var(--color-accent); }
+header :is(a, button):not(.bg-ink):hover { background-color: var(--hover-soft); color: var(--color-ink); border-radius: 999px; }
+button[aria-label^="Add one"]:not(:disabled):hover,
+button[aria-label^="Remove one"]:hover { background-color: var(--hover-soft); }
+
+/* Fields and dashboard cards answer the mouse too. */
+:is(input, select):hover { border-color: var(--color-accent); }
+dl > div.border:hover { translate: 0 -2px; border-color: var(--color-accent); box-shadow: 0 10px 20px rgb(26 25 24 / 0.08); }
+
+/* Keyboard users see where they are. */
+:is(button, a, input, select):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  button, a, label, input, select, dl > div, li { transition: none; }
+}
+
+/* A thin light edge keeps the Chat button visible over the dark footer. */
+button[aria-expanded] { border: 1px solid rgb(250 249 247 / 0.4); }
