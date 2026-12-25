@@ -63,9 +63,9 @@ export function Hero() {
   return (
     <section className="relative flex min-h-[70vh] items-end overflow-hidden bg-gradient-to-br from-[#8c7a6b] via-[#4a4039] to-ink">
       {hasPhoto && (
-        <img src="/hero.jpg" alt="" onError={() => setHasPhoto(false)} className="absolute inset-0 h-full w-full object-cover" />
+        <img src="/hero.jpg" alt="" onError={() => setHasPhoto(false)} className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-[center_20%]"/>
       )}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent max-sm:from-black/80 max-sm:via-black/55"/>
       <div className="rise relative mx-auto w-full max-w-7xl px-4 py-14 text-white sm:px-8 sm:py-20">
         <p className="text-xs tracking-[0.3em] uppercase">{hero.eyebrow}</p>
         <h1 className="mt-4 max-w-2xl font-serif text-5xl leading-tight sm:text-7xl">{hero.title}</h1>
