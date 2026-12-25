@@ -6,18 +6,22 @@ import { money, type Product } from '../api';
 const photoUrl = (name: string) =>
   `/products/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.jpg`;
 
-export function Photo({ name, className = '' }: { name: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
+type PhotoProps = { name: string; src?: string; className?: string };
+
+// Shows the uploaded photo, or else the file in public/products, or else a letter.
+export function Photo({ name, src = photoUrl(name), className = '' }: PhotoProps) {
+  const [broken, setBroken] = useState('');
+  const failed = broken === src;
   return (
     <div className={`grid place-items-center overflow-hidden bg-gradient-to-br from-[#efeae4] to-[#d8cfc4] ${className}`}>
       {failed ? (
         <span role="img" aria-label={name} className="font-serif text-4xl text-accent">{name.charAt(0)}</span>
       ) : (
         <img
-          src={photoUrl(name)}
+          src={src}
           alt={name}
           loading="lazy"
-          onError={() => setFailed(true)}
+          onError={() => setBroken(src)}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
         />
       )}
@@ -40,7 +44,7 @@ export default function ProductCard({ product, inBag, wished, onAdd, onWish }: P
   return (
     <li className="rise group flex flex-col">
       <div className="relative">
-        <Photo name={product.name} className="aspect-[4/5]" />
+        <Photo name={product.name} src={product.photo} className="aspect-[4/5]" />
         {(soldOut || product.available <= 3) && (
           <span className="absolute top-3 left-3 bg-white px-3 py-1 text-xs tracking-wide uppercase">
             {soldOut ? 'Sold out' : `Only ${product.available} left`}

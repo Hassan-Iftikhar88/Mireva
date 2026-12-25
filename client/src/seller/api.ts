@@ -9,7 +9,7 @@ export type Order = {
   riskScore: number;
   riskReasons: string[];
 };
-export type SellerProduct = { _id: string; name: string; priceCents: number; stock: number };
+export type SellerProduct = { _id: string; name: string; priceCents: number; stock: number; photoVersion?: number };
 export type MyShop = { name: string; slug: string };
 
 // The access token is kept only in memory, never in browser storage.
@@ -53,12 +53,16 @@ export async function signOut() {
   token = '';
 }
 
+// A picture (Blob) is sent as it is; everything else is sent as JSON.
 export async function api<T>(path: string, method = 'GET', body?: object): Promise<T> {
   const send = () =>
     fetch(`/api${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: body ? JSON.stringify(body) : undefined,
+      headers: {
+        'Content-Type': body instanceof Blob ? body.type : 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: body instanceof Blob ? body : body ? JSON.stringify(body) : undefined,
     });
   let res = await send();
   if (res.status === 401 && (await restoreSession())) res = await send();

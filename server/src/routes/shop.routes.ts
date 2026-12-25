@@ -17,7 +17,7 @@ shopRoutes.get('/:slug', rateLimit('shop', 60, 60), async (req, res) => {
     res.status(404).json({ error: 'Shop not found.' });
     return;
   }
-  const products = await Product.find({ shopId: shop._id }, { name: 1, priceCents: 1, stock: 1 })
+  const products = await Product.find({ shopId: shop._id }, { name: 1, priceCents: 1, stock: 1, photoVersion: 1 })
     .limit(100)
     .lean();
 
@@ -30,6 +30,7 @@ shopRoutes.get('/:slug', rateLimit('shop', 60, 60), async (req, res) => {
       name: p.name,
       priceCents: p.priceCents,
       available: Math.min(p.stock, 10), // do not reveal the full stock level
+      photo: p.photoVersion ? `/api/products/${String(p._id)}/photo?v=${p.photoVersion}` : undefined,
     })),
   });
 });

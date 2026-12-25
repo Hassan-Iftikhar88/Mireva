@@ -1,11 +1,31 @@
-import { type SyntheticEvent, useCallback, useEffect, useState } from 'react';
+import { type ChangeEvent, type SyntheticEvent, useCallback, useEffect, useState } from 'react';
 import { money } from '../api';
 import { api, type SellerProduct } from './api';
+
+// Makes the picture smaller before upload, and drops hidden data such as GPS location.
+async function shrink(file: File) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  const paint = canvas.getContext('2d')!;
+  paint.fillStyle = '#fff'; // see-through areas of a PNG become white
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  for (const quality of [0.82, 0.65, 0.5]) {
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', quality));
+    if (blob && blob.size <= 390_000) return blob;
+  }
+  throw new Error('That picture is too detailed. Please choose another one.');
+}
 
 export default function Products() {
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [error, setError] = useState('');
-  const input = 'rounded-lg border border-slate-300 px-3 py-2';
+  const [uploading, setUploading] = useState('');
+  const input = 'border border-line bg-white px-3 py-2';
 
   const load = useCallback(() => {
     api<SellerProduct[]>('/products')
@@ -33,24 +53,58 @@ export default function Products() {
     }
   }
 
+  async function upload(id: string, event: ChangeEvent<HTMLInputElement>) {
+    const field = event.target;
+    const file = field.files?.[0];
+    if (!file) return;
+    setError('');
+    setUploading(id);
+    try {
+      const picture = await shrink(file).catch(() => {
+        throw new Error('Could not read that picture. Please use a JPG, PNG or WebP file.');
+      });
+      await api(`/products/${id}/photo`, 'PUT', picture);
+      load();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setUploading('');
+      field.value = ''; // lets the same file be chosen again
+    }
+  }
+
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold">Products</h2>
-      <ul className="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-        {products.length === 0 && <li className="text-slate-500">No products yet.</li>}
+    <section className="mt-10">
+      <h2 className="font-serif text-2xl">Products</h2>
+      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      <ul className="mt-3 divide-y divide-line border border-line bg-white">
+        {products.length === 0 && <li className="p-4 text-muted">No products yet.</li>}
         {products.map((p) => (
-          <li key={p._id} className={p.stock <= 5 ? 'text-red-700' : ''}>
-            {p.name} · {money(p.priceCents)} · {p.stock} in stock{p.stock <= 5 && ' (low)'}
+          <li key={p._id} className="flex items-center gap-4 p-3">
+            {p.photoVersion ? (
+              <img src={`/api/products/${p._id}/photo?v=${p.photoVersion}`} alt={p.name} className="h-16 w-14 shrink-0 object-cover" />
+            ) : (
+              <div className="grid h-16 w-14 shrink-0 place-items-center bg-paper text-xs text-muted">No photo</div>
+            )}
+            <div className="min-w-0 flex-1">
+              <p>{p.name}</p>
+              <p className={`text-sm ${p.stock <= 5 ? 'text-red-700' : 'text-muted'}`}>
+                {money(p.priceCents)} · {p.stock} in stock{p.stock <= 5 && ' (low)'}
+              </p>
+            </div>
+            <label className="cursor-pointer border border-ink px-3 py-2 text-sm focus-within:outline-2">
+              {uploading === p._id ? 'Uploading...' : p.photoVersion ? 'Change photo' : 'Add photo'}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading !== ''} onChange={(e) => upload(p._id, e)} />
+            </label>
           </li>
         ))}
       </ul>
-      <form onSubmit={add} className="mt-3 flex flex-wrap gap-2">
+      <form onSubmit={add} className="mt-4 flex flex-wrap gap-2">
         <input name="name" required placeholder="Product name" aria-label="Product name" className={input} />
         <input name="price" type="number" min="0.01" step="0.01" required placeholder="Price ($)" aria-label="Price in dollars" className={`${input} w-32`} />
         <input name="stock" type="number" min="0" step="1" required placeholder="Stock" aria-label="Stock" className={`${input} w-28`} />
-        <button className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white">Add product</button>
+        <button className="bg-ink px-5 py-2 text-paper">Add product</button>
       </form>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </section>
   );
 }

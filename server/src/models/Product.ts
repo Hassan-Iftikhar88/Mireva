@@ -7,6 +7,7 @@ const productSchema = new Schema(
     // Money is stored in US cents as a whole number: $15.00 = 1500.
     priceCents: { type: Number, required: true, min: 1 },
     stock: { type: Number, required: true, min: 0 },
+    photoVersion: { type: Number, default: 0 }, // 0 means no uploaded photo
   },
   { timestamps: true },
 );

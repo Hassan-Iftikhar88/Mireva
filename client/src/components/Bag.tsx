@@ -68,7 +68,7 @@ export default function Bag({ shopId, lines, promos, code, placed, onCode, onQty
         <ul className="divide-y divide-line">
           {lines.map(({ product, qty }) => (
             <li key={product.id} className="flex gap-4 py-4">
-              <Photo name={product.name} className="h-24 w-20 shrink-0" />
+              <Photo name={product.name} src={product.photo} className="h-24 w-20 shrink-0" />
               <div className="flex-1">
                 <div className="flex justify-between gap-2 text-sm">
                   <p>{product.name}</p>

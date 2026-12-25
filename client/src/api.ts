@@ -1,4 +1,4 @@
-export type Product = { id: string; name: string; priceCents: number; available: number };
+export type Product = { id: string; name: string; priceCents: number; available: number; photo?: string };
 export type Promo = { code: string; percent: number };
 export type Store = { id: string; name: string; products: Product[]; promos: Promo[] };
 export type PlacedOrder = { id: string; status: string; totalCents: number };

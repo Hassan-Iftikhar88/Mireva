@@ -190,7 +190,7 @@ export default function App() {
         <ul className="divide-y divide-line">
           {wished.map((p) => (
             <li key={p.id} className="flex gap-4 py-4">
-              <Photo name={p.name} className="h-24 w-20 shrink-0" />
+              <Photo name={p.name} src={p.photo} className="h-24 w-20 shrink-0" />
               <div className="flex-1 text-sm">
                 <p>{p.name}</p>
                 <p className="tabular-nums">{money(p.priceCents)}</p>
