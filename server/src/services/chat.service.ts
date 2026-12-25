@@ -47,6 +47,7 @@ async function shopData(shopId: string) {
     payment: 'Cash on Delivery. Some orders need the seller to confirm before dispatch.',
     deliveryTime: 'Not provided by the seller yet.',
     returnPolicy: 'Not provided by the seller yet.',
+    offers: 'Code MIREVA10 gives 10% off. The customer types it in the shopping bag.',
     products: products.map((p) => ({
       name: p.name,
       priceUSD: (p.priceCents / 100).toFixed(2),

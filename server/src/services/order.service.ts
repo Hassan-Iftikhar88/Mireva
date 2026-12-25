@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import mongoose, { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
+import { findPromo } from '../config/promos.js';
 import { Order, type OrderStatus } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { reserveStock } from './product.service.js';
@@ -13,6 +14,7 @@ export const orderInput = z.strictObject({
   customerName: z.string().trim().min(2).max(80),
   phone: z.string().regex(/^\+[1-9]\d{9,14}$/, 'use the form +923001234567'),
   address: z.string().trim().min(10).max(300),
+  promoCode: z.string().trim().toUpperCase().max(20).optional(),
   // Only product and quantity are accepted. Prices always come from the database.
   items: z
     .array(z.strictObject({ productId: objectId, qty: z.number().int().positive().max(100) }))
@@ -44,6 +46,9 @@ export async function placeOrder(input: z.infer<typeof orderInput>, idempotencyK
   const repeat = await findRepeat(shopId, idempotencyKey, requestHash);
   if (repeat) return { order: repeat, repeated: true };
 
+  const promo = input.promoCode ? findPromo(input.promoCode) : undefined;
+  if (input.promoCode && !promo) throw new OrderError(422, 'That discount code is not valid.');
+
   try {
     // All or nothing: if any step fails, the stock goes back automatically.
     const order = await mongoose.connection.transaction(async (session) => {
@@ -53,7 +58,9 @@ export async function placeOrder(input: z.infer<typeof orderInput>, idempotencyK
         if (!product) throw new OrderError(409, 'An item is out of stock or unavailable.');
         items.push({ productId, qty, name: product.name, priceCents: product.priceCents });
       }
-      const totalCents = items.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+      const subtotalCents = items.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+      const discountCents = promo ? Math.round((subtotalCents * promo.percent) / 100) : 0;
+      const totalCents = subtotalCents - discountCents;
 
       // One query at a time: queries in a transaction must not run in parallel.
       const history = { shopId, phone };
@@ -68,11 +75,13 @@ export async function placeOrder(input: z.infer<typeof orderInput>, idempotencyK
         createdAt: { $gte: dayAgo },
       }).session(session);
 
-      const risk = scoreRisk({ totalCents, address, pastOrders, pastFailed, ordersLastDay });
+      // The fraud check uses the price before discount, so a code cannot lower the risk.
+      const risk = scoreRisk({ totalCents: subtotalCents, address, pastOrders, pastFailed, ordersLastDay });
       const created = new Order({
         ...input,
         items,
         totalCents,
+        discountCents,
         idempotencyKey,
         requestHash,
         status: risk.needsConfirmation ? 'AWAITING_CONFIRMATION' : 'CONFIRMED',

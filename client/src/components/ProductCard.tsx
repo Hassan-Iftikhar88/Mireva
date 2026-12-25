@@ -1,27 +1,72 @@
+import { useState } from 'react';
 import { money, type Product } from '../api';
 
-type Props = { product: Product; qty: number; onChange: (qty: number) => void };
+// Put photos in client/public/products/, named after the product:
+// "Running Shoes" -> running-shoes.jpg
+const photoUrl = (name: string) =>
+  `/products/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.jpg`;
 
-export default function ProductCard({ product, qty, onChange }: Props) {
+export function Photo({ name, className = '' }: { name: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={`grid place-items-center overflow-hidden bg-gradient-to-br from-[#efeae4] to-[#d8cfc4] ${className}`}>
+      {failed ? (
+        <span role="img" aria-label={name} className="font-serif text-4xl text-accent">{name.charAt(0)}</span>
+      ) : (
+        <img
+          src={photoUrl(name)}
+          alt={name}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+        />
+      )}
+    </div>
+  );
+}
+
+type Props = {
+  product: Product;
+  inBag: number;
+  wished: boolean;
+  onAdd: () => void;
+  onWish: () => void;
+};
+
+export default function ProductCard({ product, inBag, wished, onAdd, onWish }: Props) {
   const soldOut = product.available === 0;
-  const button = 'h-9 w-9 rounded-lg border border-slate-300 text-lg disabled:opacity-40';
+  const atLimit = !soldOut && inBag >= product.available;
 
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="font-semibold">{product.name}</h2>
-      <p className="mt-1 text-xl font-bold text-emerald-700">{money(product.priceCents)}</p>
-      <p className="text-sm text-slate-500">
-        {soldOut ? 'Sold out' : product.available <= 5 ? `Only ${product.available} left` : 'In stock'}
-      </p>
-      <div className="mt-3 flex items-center gap-3">
-        <button type="button" className={button} disabled={qty === 0} onClick={() => onChange(qty - 1)} aria-label={`Remove one ${product.name}`}>
-          −
-        </button>
-        <span aria-live="polite" className="w-6 text-center">{qty}</span>
-        <button type="button" className={button} disabled={qty >= product.available} onClick={() => onChange(qty + 1)} aria-label={`Add one ${product.name}`}>
-          +
+    <li className="rise group flex flex-col">
+      <div className="relative">
+        <Photo name={product.name} className="aspect-[4/5]" />
+        {(soldOut || product.available <= 3) && (
+          <span className="absolute top-3 left-3 bg-white px-3 py-1 text-xs tracking-wide uppercase">
+            {soldOut ? 'Sold out' : `Only ${product.available} left`}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={onWish}
+          aria-pressed={wished}
+          aria-label={`Save ${product.name} to wishlist`}
+          className="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-white text-lg transition hover:scale-110"
+        >
+          {wished ? '♥' : '♡'}
         </button>
       </div>
+      <h3 className="mt-4 text-sm">{product.name}</h3>
+      <p className="mt-1 mb-3 font-medium tabular-nums">{money(product.priceCents)}</p>
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={soldOut || atLimit}
+        aria-label={`Add ${product.name} to bag`}
+        className="mt-auto border border-ink py-2.5 text-sm transition hover:bg-ink hover:text-paper disabled:border-line disabled:text-muted disabled:hover:bg-transparent"
+      >
+        {soldOut ? 'Sold out' : atLimit ? 'All in your bag' : inBag > 0 ? `Add another (${inBag} in bag)` : 'Add to bag'}
+      </button>
     </li>
   );
 }

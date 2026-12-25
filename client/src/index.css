@@ -1,1 +1,34 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/playfair-display";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display Variable", Georgia, serif;
+  --color-paper: #faf9f7;
+  --color-ink: #1a1918;
+  --color-muted: #6e6b66;
+  --color-line: #e8e4df;
+  --color-accent: #8c7a6b;
+}
+
+html { scroll-behavior: smooth; }
+/* The page behind an open drawer does not scroll. */
+html:has(dialog[open]) { overflow: hidden; }
+
+/* The running offer banner. The text is repeated twice, so moving half way loops cleanly. */
+.marquee { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.rise { animation: rise 0.6s ease-out backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+dialog[open] { animation: slide 0.25s ease-out; }
+@keyframes slide { from { transform: translateX(100%); } }
+dialog::backdrop { background: rgb(26 25 24 / 0.45); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee, .rise, dialog[open] { animation: none; }
+}

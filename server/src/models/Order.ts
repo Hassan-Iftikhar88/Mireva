@@ -22,7 +22,9 @@ const orderSchema = new Schema(
     phone: { type: String, required: true },
     address: { type: String, required: true },
     items: { type: [itemSchema], required: true },
-    totalCents: { type: Number, required: true },
+    totalCents: { type: Number, required: true }, // what the customer pays, after discount
+    discountCents: { type: Number, default: 0 },
+    promoCode: { type: String },
     status: { type: String, enum: orderStatuses, required: true },
     riskScore: { type: Number, required: true },
     riskReasons: { type: [String], default: [] },

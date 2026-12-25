@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { promos } from '../config/promos.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import { Product } from '../models/Product.js';
 import { Shop } from '../models/Shop.js';
@@ -23,6 +24,7 @@ shopRoutes.get('/:slug', rateLimit('shop', 60, 60), async (req, res) => {
   res.json({
     id: String(shop._id),
     name: shop.name,
+    promos,
     products: products.map((p) => ({
       id: String(p._id),
       name: p.name,
