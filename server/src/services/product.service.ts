@@ -21,6 +21,25 @@ export async function listProducts(shopId: string) {
   return Product.find({ shopId }).lean();
 }
 
+const productChange = z.strictObject({
+  priceCents: z.number().int().positive(),
+  stock: z.number().int().min(0),
+  stockWas: z.number().int().min(0), // the stock the seller was looking at
+});
+
+// Returns false if nothing matched: not this shop's product, or the stock changed meanwhile.
+export async function updateProduct(shopId: string, productId: string, input: unknown) {
+  const { priceCents, stock, stockWas } = productChange.parse(input);
+  if (!isValidObjectId(productId)) return false;
+
+  // The old stock is part of the search, so an order placed meanwhile is not overwritten.
+  const result = await Product.updateOne(
+    { _id: productId, shopId, stock: stockWas },
+    { $set: { priceCents, stock } },
+  );
+  return result.matchedCount === 1;
+}
+
 // Returns the updated product, or null if there is not enough stock.
 export async function reserveStock(
   shopId: string,

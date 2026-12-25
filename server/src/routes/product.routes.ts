@@ -4,7 +4,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import { Photo } from '../models/Photo.js';
 import { Product } from '../models/Product.js';
-import { createProduct, listProducts } from '../services/product.service.js';
+import { createProduct, listProducts, updateProduct } from '../services/product.service.js';
 import type { Session } from '../services/token.service.js';
 
 export const productRoutes = Router();
@@ -33,6 +33,15 @@ productRoutes.get('/', async (_req, res) => {
 productRoutes.post('/', requireRole('owner'), async (req, res) => {
   const { shopId } = res.locals.session as Session;
   res.status(201).json(await createProduct(shopId, req.body));
+});
+
+productRoutes.patch('/:id', requireRole('owner'), async (req, res) => {
+  const { shopId } = res.locals.session as Session;
+  if (!(await updateProduct(shopId, String(req.params.id), req.body))) {
+    res.status(409).json({ error: 'The stock has changed. Press Cancel, refresh the page and try again.' });
+    return;
+  }
+  res.status(204).end();
 });
 
 // A real JPEG starts and ends with these bytes. The file name is never trusted.

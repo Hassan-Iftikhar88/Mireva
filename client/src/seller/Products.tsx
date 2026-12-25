@@ -25,6 +25,7 @@ export default function Products() {
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState('');
+  const [editing, setEditing] = useState<SellerProduct>(); // the product as it was when Edit was pressed
   const input = 'border border-line bg-white px-3 py-2';
 
   const load = useCallback(() => {
@@ -51,6 +52,23 @@ export default function Products() {
     } catch (err) {
       setError((err as Error).message);
     }
+  }
+
+  async function save(event: SyntheticEvent<HTMLFormElement>, product: SellerProduct) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setError('');
+    try {
+      await api(`/products/${product._id}`, 'PATCH', {
+        priceCents: Math.round(Number(data.get('price')) * 100),
+        stock: Number(data.get('stock')),
+        stockWas: product.stock,
+      });
+      setEditing(undefined);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+    load();
   }
 
   async function remove(product: SellerProduct) {
@@ -91,13 +109,13 @@ export default function Products() {
       <ul className="mt-3 divide-y divide-line border border-line bg-white">
         {products.length === 0 && <li className="p-4 text-muted">No products yet.</li>}
         {products.map((p) => (
-          <li key={p._id} className="flex items-center gap-4 p-3">
+          <li key={p._id} className="flex flex-wrap items-center gap-4 p-3">
             {p.photoVersion ? (
               <img src={`/api/products/${p._id}/photo?v=${p.photoVersion}`} alt={p.name} className="h-16 w-14 shrink-0 object-cover" />
             ) : (
               <div className="grid h-16 w-14 shrink-0 place-items-center bg-paper text-xs text-muted">No photo</div>
             )}
-            <div className="min-w-0 flex-1">
+            <div className="min-w-36 flex-1">
               <p>{p.name}</p>
               <p className={`text-sm ${p.stock <= 5 ? 'text-red-700' : 'text-muted'}`}>
                 {money(p.priceCents)} · {p.stock} in stock{p.stock <= 5 && ' (low)'}
@@ -107,9 +125,28 @@ export default function Products() {
               {uploading === p._id ? 'Uploading...' : p.photoVersion ? 'Change photo' : 'Add photo'}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading !== ''} onChange={(e) => upload(p._id, e)} />
             </label>
+            <button type="button" onClick={() => { setError(''); setEditing(p); }} aria-label={`Edit ${p.name}`} className="text-sm underline">
+              Edit
+            </button>
             <button type="button" onClick={() => remove(p)} aria-label={`Delete ${p.name}`} className="text-sm text-red-700 underline">
               Delete
             </button>
+            {editing?._id === p._id && (
+              <form onSubmit={(e) => save(e, editing)} className="flex w-full flex-wrap items-end gap-3 border-t border-line pt-3 text-sm">
+                <label>
+                  Price ($)
+                  <input name="price" type="number" min="0.01" step="0.01" required defaultValue={(editing.priceCents / 100).toFixed(2)} className={`${input} mt-1 block w-32`} />
+                </label>
+                <label>
+                  Stock
+                  <input name="stock" type="number" min="0" step="1" required defaultValue={editing.stock} className={`${input} mt-1 block w-28`} />
+                </label>
+                <button className="bg-ink px-5 py-2.5 text-paper">Save</button>
+                <button type="button" className="border border-ink px-5 py-2.5" onClick={() => { setError(''); setEditing(undefined); load(); }}>
+                  Cancel
+                </button>
+              </form>
+            )}
           </li>
         ))}
       </ul>
