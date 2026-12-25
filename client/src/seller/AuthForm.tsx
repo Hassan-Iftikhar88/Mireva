@@ -4,7 +4,7 @@ import { signIn } from './api';
 export default function AuthForm({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [error, setError] = useState('');
-  const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal';
+  const input = 'mt-1 w-full border border-line bg-white px-3 py-2.5 font-normal';
 
   async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,8 +18,9 @@ export default function AuthForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto mt-16 max-w-sm space-y-3 rounded-xl border border-slate-200 bg-white p-6">
-      <h1 className="text-2xl font-bold">{mode === 'login' ? 'Seller login' : 'Create your shop'}</h1>
+    <form onSubmit={submit} className="mx-auto mt-16 max-w-sm space-y-3 border border-line bg-white p-8">
+      <p className="text-center font-serif text-2xl tracking-[0.3em]">MIREVA</p>
+      <h1 className="text-center font-serif text-3xl">{mode === 'login' ? 'Seller login' : 'Create your shop'}</h1>
       {mode === 'register' && (
         <label className="block text-sm font-medium">
           Shop name
@@ -42,7 +43,7 @@ export default function AuthForm({ onDone }: { onDone: () => void }) {
         />
       </label>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button className="w-full rounded-lg bg-emerald-700 py-2 font-semibold text-white">
+      <button className="w-full bg-ink py-3 text-sm text-paper">
         {mode === 'login' ? 'Log in' : 'Sign up'}
       </button>
       <button type="button" className="w-full text-sm underline" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
