@@ -63,3 +63,17 @@ productRoutes.put(
     res.status(204).end();
   },
 );
+
+// Past orders keep their own copy of the name and price, so they are not affected.
+productRoutes.delete('/:id', requireRole('owner'), async (req, res) => {
+  const { shopId } = res.locals.session as Session;
+  const productId = String(req.params.id);
+  // The shop id is part of the search, so a seller can only delete their own products.
+  const gone = isValidObjectId(productId) && (await Product.findOneAndDelete({ _id: productId, shopId }));
+  if (!gone) {
+    res.status(404).json({ error: 'Product not found.' });
+    return;
+  }
+  await Photo.deleteOne({ shopId, productId });
+  res.status(204).end();
+});

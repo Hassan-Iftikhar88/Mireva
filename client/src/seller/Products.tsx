@@ -53,6 +53,17 @@ export default function Products() {
     }
   }
 
+  async function remove(product: SellerProduct) {
+    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
+    setError('');
+    try {
+      await api(`/products/${product._id}`, 'DELETE');
+      load();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
   async function upload(id: string, event: ChangeEvent<HTMLInputElement>) {
     const field = event.target;
     const file = field.files?.[0];
@@ -96,6 +107,9 @@ export default function Products() {
               {uploading === p._id ? 'Uploading...' : p.photoVersion ? 'Change photo' : 'Add photo'}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading !== ''} onChange={(e) => upload(p._id, e)} />
             </label>
+            <button type="button" onClick={() => remove(p)} aria-label={`Delete ${p.name}`} className="text-sm text-red-700 underline">
+              Delete
+            </button>
           </li>
         ))}
       </ul>
