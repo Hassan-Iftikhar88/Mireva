@@ -8,7 +8,7 @@ import StoreChatbot from './components/StoreChatbot';
 import { useStored } from './useStored';
 
 // Another shop can be opened with ?shop=its-slug at the end of the address.
-const slug = new URLSearchParams(window.location.search).get('shop') ?? 'demo-store';
+const slug = new URLSearchParams(window.location.search).get('shop') ?? 'mireva';
 
 type Cart = Record<string, number>;
 const isCart = (v: unknown): v is Cart =>
